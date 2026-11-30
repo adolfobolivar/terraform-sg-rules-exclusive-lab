@@ -1,0 +1,16 @@
+# Credentials
+.aws-credentials
+.env
+.env.*
+*.pem
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash*.log
+
+# Unsanitized test output
+raw-output/

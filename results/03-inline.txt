@@ -1,0 +1,259 @@
+
+### terraform apply
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+sg_id = "sg-EXAMPLE01"
+[apply exit=0]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[plan exit=0]
+
+### ROGUE: ingress 22 from 203.0.113.0/24 via CLI
+True
+
+### ROGUE: egress 22 from 203.0.113.0/24 via CLI
+True
+
+### ACTUAL RULES IN AWS
+sgr-EXAMPLE01	False	tcp	443	443	10.99.0.0/16
+sgr-EXAMPLE02	True	tcp	22	22	203.0.113.0/24
+sgr-EXAMPLE03	True	tcp	443	443	10.99.0.0/16
+sgr-EXAMPLE04	False	tcp	22	22	203.0.113.0/24
+[end rules]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_security_group.lab will be updated in-place
+  ~ resource "aws_security_group" "lab" {
+      ~ egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "10.99.0.0/16",
+                ]
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - cidr_blocks      = [
+                  - "203.0.113.0/24",
+                ]
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + cidr_blocks      = [
+                  + "10.99.0.0/16",
+                ]
+              + from_port        = 443
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 443
+            },
+        ]
+        id                     = "sg-EXAMPLE01"
+      ~ ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "10.99.0.0/16",
+                ]
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - cidr_blocks      = [
+                  - "203.0.113.0/24",
+                ]
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + cidr_blocks      = [
+                  + "10.99.0.0/16",
+                ]
+              + from_port        = 443
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 443
+            },
+        ]
+        name                   = "sgx-lab-03-inline"
+        tags                   = {}
+        # (8 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+[plan exit=2]
+
+### terraform apply
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_security_group.lab will be updated in-place
+  ~ resource "aws_security_group" "lab" {
+      ~ egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "10.99.0.0/16",
+                ]
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - cidr_blocks      = [
+                  - "203.0.113.0/24",
+                ]
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + cidr_blocks      = [
+                  + "10.99.0.0/16",
+                ]
+              + from_port        = 443
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 443
+            },
+        ]
+        id                     = "sg-EXAMPLE01"
+      ~ ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "10.99.0.0/16",
+                ]
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - cidr_blocks      = [
+                  - "203.0.113.0/24",
+                ]
+              - from_port        = 22
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 22
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + cidr_blocks      = [
+                  + "10.99.0.0/16",
+                ]
+              + from_port        = 443
+              + ipv6_cidr_blocks = []
+              + prefix_list_ids  = []
+              + protocol         = "tcp"
+              + security_groups  = []
+              + self             = false
+              + to_port          = 443
+            },
+        ]
+        name                   = "sgx-lab-03-inline"
+        tags                   = {}
+        # (8 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+aws_security_group.lab: Modifying... [id=sg-EXAMPLE01]
+aws_security_group.lab: Modifications complete after 2s [id=sg-EXAMPLE01]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+sg_id = "sg-EXAMPLE01"
+[apply exit=0]
+
+### ACTUAL RULES IN AWS
+sgr-EXAMPLE01	False	tcp	443	443	10.99.0.0/16
+sgr-EXAMPLE03	True	tcp	443	443	10.99.0.0/16
+[end rules]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[plan exit=0]

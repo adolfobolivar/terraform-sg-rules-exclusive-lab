@@ -1,0 +1,271 @@
+
+### terraform apply
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_egress_rule.https will be created
+  + resource "aws_vpc_security_group_egress_rule" "https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.99.0.0/16"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-2"
+      + security_group_id      = "sg-EXAMPLE01"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "sg-rules-exclusive-lab"
+        }
+      + to_port                = 443
+    }
+
+  # aws_vpc_security_group_ingress_rule.https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.99.0.0/16"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-2"
+      + security_group_id      = "sg-EXAMPLE01"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "sg-rules-exclusive-lab"
+        }
+      + to_port                = 443
+    }
+
+  # aws_vpc_security_group_rules_exclusive.lab will be created
+  + resource "aws_vpc_security_group_rules_exclusive" "lab" {
+      + egress_rule_ids   = [
+          + (known after apply),
+        ]
+      + ingress_rule_ids  = [
+          + (known after apply),
+        ]
+      + region            = "us-east-2"
+      + security_group_id = "sg-EXAMPLE01"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.
+aws_vpc_security_group_egress_rule.https: Creating...
+aws_vpc_security_group_ingress_rule.https: Creating...
+aws_vpc_security_group_ingress_rule.https: Creation complete after 1s [id=sgr-EXAMPLE01]
+aws_vpc_security_group_egress_rule.https: Creation complete after 1s [id=sgr-EXAMPLE02]
+aws_vpc_security_group_rules_exclusive.lab: Creating...
+aws_vpc_security_group_rules_exclusive.lab: Creation complete after 0s
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+sg_id = "sg-EXAMPLE01"
+[apply exit=0]
+
+### REVOKE managed ingress rule via CLI
+True
+
+### ACTUAL RULES IN AWS
+sgr-EXAMPLE02	True	tcp	443	443	10.99.0.0/16
+[end rules]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+aws_vpc_security_group_egress_rule.https: Refreshing state... [id=sgr-EXAMPLE02]
+aws_vpc_security_group_ingress_rule.https: Refreshing state... [id=sgr-EXAMPLE01]
+aws_vpc_security_group_rules_exclusive.lab: Refreshing state...
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # aws_vpc_security_group_ingress_rule.https has been deleted
+  - resource "aws_vpc_security_group_ingress_rule" "https" {
+      - id                     = "sgr-EXAMPLE01" -> null
+        # (9 unchanged attributes hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.99.0.0/16"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-2"
+      + security_group_id      = "sg-EXAMPLE01"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "sg-rules-exclusive-lab"
+        }
+      + to_port                = 443
+    }
+
+  # aws_vpc_security_group_rules_exclusive.lab will be updated in-place
+  ~ resource "aws_vpc_security_group_rules_exclusive" "lab" {
+      ~ ingress_rule_ids  = [
+          + (known after apply),
+        ]
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+
+Warning: AWS resource not found during refresh
+
+  with aws_vpc_security_group_ingress_rule.https,
+  on main.tf line 31, in resource "aws_vpc_security_group_ingress_rule" "https":
+  31: resource "aws_vpc_security_group_ingress_rule" "https" {
+
+Automatically removing from Terraform State instead of returning the error,
+which may trigger resource recreation. Original error: couldn't find resource
+[plan exit=2]
+
+### terraform apply
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+aws_vpc_security_group_egress_rule.https: Refreshing state... [id=sgr-EXAMPLE02]
+aws_vpc_security_group_ingress_rule.https: Refreshing state... [id=sgr-EXAMPLE01]
+aws_vpc_security_group_rules_exclusive.lab: Refreshing state...
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # aws_vpc_security_group_ingress_rule.https has been deleted
+  - resource "aws_vpc_security_group_ingress_rule" "https" {
+      - id                     = "sgr-EXAMPLE01" -> null
+        # (9 unchanged attributes hidden)
+    }
+
+
+Unless you have made equivalent changes to your configuration, or ignored the
+relevant attributes using ignore_changes, the following plan may include
+actions to undo or respond to these changes.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_vpc_security_group_ingress_rule.https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.99.0.0/16"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-2"
+      + security_group_id      = "sg-EXAMPLE01"
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "sg-rules-exclusive-lab"
+        }
+      + to_port                = 443
+    }
+
+  # aws_vpc_security_group_rules_exclusive.lab will be updated in-place
+  ~ resource "aws_vpc_security_group_rules_exclusive" "lab" {
+      ~ ingress_rule_ids  = [
+          + (known after apply),
+        ]
+        # (3 unchanged attributes hidden)
+    }
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+aws_vpc_security_group_ingress_rule.https: Creating...
+aws_vpc_security_group_ingress_rule.https: Creation complete after 1s [id=sgr-EXAMPLE03]
+aws_vpc_security_group_rules_exclusive.lab: Modifying...
+aws_vpc_security_group_rules_exclusive.lab: Modifications complete after 0s
+
+Warning: AWS resource not found during refresh
+
+  with aws_vpc_security_group_ingress_rule.https,
+  on main.tf line 31, in resource "aws_vpc_security_group_ingress_rule" "https":
+  31: resource "aws_vpc_security_group_ingress_rule" "https" {
+
+Automatically removing from Terraform State instead of returning the error,
+which may trigger resource recreation. Original error: couldn't find resource
+
+Apply complete! Resources: 1 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+sg_id = "sg-EXAMPLE01"
+[apply exit=0]
+
+### ACTUAL RULES IN AWS
+sgr-EXAMPLE03	False	tcp	443	443	10.99.0.0/16
+sgr-EXAMPLE02	True	tcp	443	443	10.99.0.0/16
+[end rules]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+aws_vpc_security_group_egress_rule.https: Refreshing state... [id=sgr-EXAMPLE02]
+aws_vpc_security_group_ingress_rule.https: Refreshing state... [id=sgr-EXAMPLE03]
+aws_vpc_security_group_rules_exclusive.lab: Refreshing state...
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[plan exit=0]
+
+### terraform apply
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+aws_vpc_security_group_egress_rule.https: Refreshing state... [id=sgr-EXAMPLE02]
+aws_vpc_security_group_ingress_rule.https: Refreshing state... [id=sgr-EXAMPLE03]
+aws_vpc_security_group_rules_exclusive.lab: Refreshing state...
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+sg_id = "sg-EXAMPLE01"
+[apply exit=0]
+
+### ACTUAL RULES IN AWS
+sgr-EXAMPLE03	False	tcp	443	443	10.99.0.0/16
+sgr-EXAMPLE02	True	tcp	443	443	10.99.0.0/16
+[end rules]
+
+### terraform plan (0 = no changes, 2 = changes, 1 = error)
+aws_security_group.lab: Refreshing state... [id=sg-EXAMPLE01]
+aws_vpc_security_group_ingress_rule.https: Refreshing state... [id=sgr-EXAMPLE03]
+aws_vpc_security_group_egress_rule.https: Refreshing state... [id=sgr-EXAMPLE02]
+aws_vpc_security_group_rules_exclusive.lab: Refreshing state...
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+[plan exit=0]
