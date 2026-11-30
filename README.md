@@ -12,6 +12,51 @@ in `plan`, and `apply` removes them. It does not block anyone from adding them.
 Tested with Terraform 1.17.2 and AWS provider 6.74.0 in us-east-2 on 2026-11-30.
 Each test ran once.
 
+## How it works
+
+Terraform can manage security group rules in three ways. They differ in what they
+ask AWS during `plan`:
+
+| | Standalone rule resource | Standalone rules + exclusive | Inline `ingress`/`egress` blocks |
+|---|---|---|---|
+| Question asked | "Does *my* rule still exist and match?" | Also: "What are *all* the rule IDs in this group?" | "What are *all* the rules in this group?" |
+| Compares | One rule's settings | The full list of rule IDs | The full set of rule contents |
+| Sees rules added by others | No | Yes | Yes |
+
+The exclusive resource does not watch AWS or receive events. It uses Terraform's normal
+refresh and comparison, applied to the whole group:
+
+```text
+Code lists:              [sgr-01]
+Someone adds SSH:        AWS now has sgr-01 and sgr-04
+
+terraform plan
+  rule resource:         look up sgr-01 -> exists, matches -> no changes
+  exclusive resource:    list all rules -> [sgr-01, sgr-04]
+                         code wants        [sgr-01]
+                         difference        - sgr-04 -> change detected
+
+terraform apply
+  exclusive resource:    revoke sgr-04
+```
+
+Between the manual change and the next `apply`, the added rule is live.
+
+**The two resources work together.** The exclusive resource knows only rule IDs, not
+ports or CIDRs. It can revoke a rule but cannot create one; the rule resources do that.
+Two consequences follow:
+
+- If a managed rule is deleted, its rule resource recreates it with a new ID and the
+  exclusive list is updated (test 4).
+- If a managed rule's ID is left off the list, the two resources work against each
+  other: one creates the rule and the other revokes it (test 5).
+
+An edit that keeps the same rule ID should be caught by the rule resource, not the
+exclusive one. We did not test that case.
+
+The tests below show the behavior. The description of what each resource looks up is
+based on knowledge of the provider; we did not trace its API calls.
+
 ## Results
 
 "Rogue rules" are one ingress and one egress rule (TCP 22, `203.0.113.0/24`, a
