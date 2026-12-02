@@ -5,12 +5,16 @@ Terraform tests of
 against a real AWS account.
 
 **Short answer:** with the standalone `aws_vpc_security_group_ingress_rule` and
-`aws_vpc_security_group_egress_rule` resources, Terraform does not see rules that
-someone else adds to your security group. This resource makes those rules show up
-in `plan`, and `apply` removes them. It does not block anyone from adding them.
+`aws_vpc_security_group_egress_rule` resources, a normal `plan` does not show rules
+that someone else adds to your security group, and `apply` leaves them in place.
+This resource makes those rules show up in `plan`, and `apply` removes them. It does
+not block anyone from adding them.
 
-Tested with Terraform 1.17.2 and AWS provider 6.74.0 in us-east-2 on 2026-11-30.
-Each test ran once.
+`plan -refresh-only` can report those rules without this resource, but only until
+the next `apply` of any kind. After that, Terraform stops reporting them (test 8).
+
+Tested with Terraform 1.17.2 and AWS provider 6.74.0 in us-east-2. Tests 1–7 ran on
+2026-11-30 and test 8 on 2026-12-01. Each test ran once.
 
 ## How it works
 
@@ -21,7 +25,14 @@ ask AWS during `plan`:
 |---|---|---|---|
 | Question asked | "Does *my* rule still exist and match?" | Also: "What are *all* the rule IDs in this group?" | "What are *all* the rules in this group?" |
 | Compares | One rule's settings | The full list of rule IDs | The full set of rule contents |
-| Sees rules added by others | No | Yes | Yes |
+| Normal `plan` shows rules added by others | No | Yes | Yes |
+| `apply` removes them | No | Yes | Yes |
+
+**A note on standalone rules.** Even without inline blocks, the `aws_security_group`
+resource reads every rule in the group on refresh and stores them in state. A normal
+`plan` hides that because it plans no change, but `plan -refresh-only` shows it. The
+next `apply` saves those rules into state, so later refresh-only plans report nothing.
+See test 8 and [Drift detection with `-refresh-only`](#drift-detection-with--refresh-only).
 
 The exclusive resource does not watch AWS or receive events. It uses Terraform's normal
 refresh and comparison, applied to the whole group:
@@ -71,6 +82,7 @@ documentation-only range) added with the AWS CLI, outside Terraform.
 | 5 | Exclusive, with a Terraform-managed rule left off the list | **The rule is created and revoked in the same apply**, then it flips on and off. | [log](results/05-forgotten-id.txt) |
 | 6 | Exclusive with empty lists, add rogue rules | `apply` removes every rule. | [log](results/06-empty-lists.txt) |
 | 7 | Destroy only the exclusive resource | Rules **stay**. Only enforcement ends. | [log](results/07-destroy.txt) |
+| 8 | Standalone rules only, add rogue rules, use `plan -refresh-only` | Reported (exit 2). After one `apply` with no changes, **no longer reported** (exit 0), though the rules remain in AWS. | [log](results/08-refresh-only.txt) |
 
 ## The difference in one plan
 
@@ -128,6 +140,29 @@ resource "aws_vpc_security_group_rules_exclusive" "this" {
 }
 ```
 
+## Drift detection with `-refresh-only`
+
+Test 8 used standalone rules without the exclusive resource:
+
+| Step | Rogue rules in AWS? | Rogue rules in state? | `plan -refresh-only` exit |
+|---|---|---|---|
+| Apply, then apply again to settle state | No | No | 0 |
+| Add rogue rules with the CLI | Yes | No | **2**: reported |
+| `apply` with no changes | Yes | **Yes** | **0**: no longer reported |
+
+The first apply leaves the security group's rule list in state empty, because the rules
+are created after the group. On that first run, `-refresh-only` exits 2 because of your
+own rules. Test 8 applies twice before adding rogue rules, so the exit 2 comes only from
+them.
+
+What this means for a scheduled drift check:
+- **It only reports.** `-refresh-only` never revokes a rule.
+- **Any apply hides the drift.** If a pipeline applies the workspace for an unrelated
+  change before the check runs, the rogue rule is saved into state and the check finds
+  nothing. A check that compares the live rules in AWS with the code avoids this.
+- **The exclusive resource doesn't have this problem.** It compares AWS with the code,
+  not with state, so every normal `plan` shows the rule until it is removed (test 2).
+
 ## Conclusions
 
 **Use it when**
@@ -143,8 +178,14 @@ whoever added it.
 valuable for keeping standalone rules, each with its own ID, while regaining that.
 
 **It is not a preventive control.** A rogue rule stays active until someone runs
-`apply`. Run `plan -detailed-exitcode` on a schedule to find drift, and use IAM to
-limit who can change security groups.
+`apply`. Use IAM to limit who can change security groups.
+
+**For a scheduled check:**
+- **With the exclusive resource:** `plan -detailed-exitcode` exits 2 until the rule is
+  removed.
+- **Without it:** `plan -detailed-exitcode` misses the rule (test 1), and
+  `plan -refresh-only` misses it after any apply (test 8). Compare the rules in AWS
+  with your code directly instead.
 
 ## Run it yourself
 
@@ -152,11 +193,13 @@ Needs Terraform 1.5+, AWS CLI v2, Bash and Perl. Use a sandbox account. Keep
 credentials outside the repo.
 
 ```sh
-AWS_PROFILE=my-sandbox ./run.sh
+AWS_PROFILE=my-sandbox ./run.sh          # all tests
+AWS_PROFILE=my-sandbox ./run.sh 02 08    # only tests 2 and 8
 ```
 
 It creates a VPC (`10.99.0.0/16`) and security groups in us-east-2, with no instances
-or network interfaces. It destroys them on exit, including after an error or Ctrl-C.
+or network interfaces. It destroys them when it exits. It is also meant to clean up
+after an error or Ctrl-C, but we only checked cleanup after normal runs.
 If it prints `DESTROY FAILED`, see `raw-output/`. Everything that supports it is tagged
 `Project = sg-rules-exclusive-lab`.
 
